@@ -81,7 +81,7 @@
         var waPhone = formatNigerianPhone(item.phone);
         var notePart = item.note ? ' for ' + item.note : '';
         var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
-        var waUrl = 'https://' + 'https://whatsapp.com' + '/send?phone=' + waPhone + '&text=' + encodeURIComponent(msg);
+        var waUrl = 'whatsapp://send?phone=' + waPhone + '&text=' + encodeURIComponent(msg);
 
         var card = document.createElement('div');
         card.style.cssText = 'background:#ffffff; padding:16px; border-radius:14px; border:1px solid #e5e7eb; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.05);';
@@ -139,3 +139,4 @@
   </script>
 </body>
 </html>
+
