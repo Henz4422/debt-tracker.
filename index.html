@@ -28,7 +28,7 @@
       <div style="font-size:16px; font-weight:700; color:#374151; margin-bottom:12px;">+ Record New Customer Debt</div>
       <form id="debtForm">
         <input type="text" id="custName" placeholder="Customer Name (e.g. Chinedu)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
-        <input type="tel" id="custPhone" placeholder="WhatsApp Number (e.g. 08012345678)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
+        <input type="tel" id="custPhone" placeholder="Phone Number (e.g. 08012345678)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <input type="number" id="amount" placeholder="Amount (₦)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
           <input type="date" id="dueDate" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px; background:#fff;" />
@@ -58,14 +58,17 @@
       }
     }
 
-    function formatNigerianPhone(phone) {
-      var clean = phone.replace(/\D/g, '');
-      if (clean.charAt(0) === '0') {
-        clean = var waUrl = "whatsapp://send?phone=" + waPhone + "&text=" + encodeURIComponent(msg);
-      } else if (clean.indexOf('234') !== 0 && clean.length === 10) {
-        clean = '234' + clean;
+    function sendReminder(index) {
+      var item = debts[index];
+      var notePart = item.note ? ' for ' + item.note : '';
+      var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
+      
+      if (navigator.share) {
+        navigator.share({ text: msg });
+      } else {
+        navigator.clipboard.writeText(msg);
+        alert('Reminder copied! Paste it into WhatsApp or SMS for ' + item.name + ' (' + item.phone + ').');
       }
-      return clean;
     }
 
     function renderDebts() {
@@ -78,16 +81,10 @@
       for (var i = 0; i < debts.length; i++) {
         var item = debts[i];
         total += Number(item.amount);
-        var waPhone = formatNigerianPhone(item.phone);
-        var notePart = item.note ? ' for ' + item.note : '';
-        var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
-        var waUrl = 'whatsapp://send?phone=' + waPhone + '&text=' + encodeURIComponent(msg);
+        var noteHtml = item.note ? '<div style="font-size:13px; color:#4b5563; margin-top:6px; background:#f9fafb; padding:6px 8px; border-radius:6px;">Note: ' + item.note + '</div>' : '';
 
         var card = document.createElement('div');
         card.style.cssText = 'background:#ffffff; padding:16px; border-radius:14px; border:1px solid #e5e7eb; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.05);';
-        
-        var noteHtml = item.note ? '<div style="font-size:13px; color:#4b5563; margin-top:6px; background:#f9fafb; padding:6px 8px; border-radius:6px;">Note: ' + item.note + '</div>' : '';
-
         card.innerHTML = 
           '<div style="display:flex; justify-content:space-between; align-items:flex-start;">' +
             '<div>' +
@@ -98,8 +95,8 @@
             '<div style="font-size:18px; font-weight:800; color:#047857;">₦' + Number(item.amount).toLocaleString() + '</div>' +
           '</div>' +
           '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">' +
-            '<a href="' + waUrl + '" style="background:#16a34a; color:#ffffff; text-align:center; text-decoration:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600; display:block;">Remind on WhatsApp</a>' +
-            '<button onclick="markPaid(' + i + ')" style="background:#e5e7eb; color:#1f2937; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600; cursor:pointer;">Mark as Paid</button>' +
+            '<button onclick="sendReminder(' + i + ')" style="background:#16a34a; color:#ffffff; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Send Reminder</button>' +
+            '<button onclick="markPaid(' + i + ')" style="background:#e5e7eb; color:#1f2937; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Mark as Paid</button>' +
           '</div>';
         list.appendChild(card);
       }
@@ -139,4 +136,3 @@
   </script>
 </body>
 </html>
-
