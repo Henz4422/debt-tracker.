@@ -61,7 +61,7 @@
     function formatNigerianPhone(phone) {
       var clean = phone.replace(/\D/g, '');
       if (clean.charAt(0) === '0') {
-        clean = '234' + clean.substring(1);
+        clean = var waUrl = "whatsapp://send?phone=" + waPhone + "&text=" + encodeURIComponent(msg);
       } else if (clean.indexOf('234') !== 0 && clean.length === 10) {
         clean = '234' + clean;
       }
