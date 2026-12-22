@@ -58,7 +58,16 @@
       }
     }
 
-    function sendReminder(index) {
+function sendReminder(index) {
+  var item = debts[index];
+  var clean = item.phone.replace(/\D/g, '');
+  if (clean.charAt(0) === '0') clean = '234' + clean.substring(1);
+  var notePart = item.note ? ' for ' + item.note : '';
+  var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
+  var s = String.fromCharCode(47);
+  window.location.href = 'https:' + s + s + 'wa.me' + s + clean + '?text=' + encodeURIComponent(msg);
+}
+
       var item = debts[index];
       var notePart = item.note ? ' for ' + item.note : '';
       var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
