@@ -11,7 +11,7 @@
     <div style="max-width:480px; margin:0 auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h1 style="margin:0; font-size:20px; font-weight:800;">PayTrack Ledger</h1>
-        <button onclick="setBusinessName()" style="background:#065f46; color:#ffffff; border:1px solid #34d399; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:600;">
+        <button type="button" onclick="setBusinessName()" style="background:#065f46; color:#ffffff; border:1px solid #34d399; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:600;">
           Edit Shop Name
         </button>
       </div>
@@ -28,7 +28,7 @@
       <div style="font-size:16px; font-weight:700; color:#374151; margin-bottom:12px;">+ Record New Customer Debt</div>
       <form id="debtForm">
         <input type="text" id="custName" placeholder="Customer Name (e.g. Chinedu)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
-        <input type="tel" id="custPhone" placeholder="Phone Number (e.g. 08012345678)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
+        <input type="tel" id="custPhone" placeholder="WhatsApp Number (e.g. 08012345678)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <input type="number" id="amount" placeholder="Amount (₦)" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px;" />
           <input type="date" id="dueDate" required style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; margin-bottom:10px; background:#fff;" />
@@ -58,26 +58,16 @@
       }
     }
 
-function sendReminder(index) {
-  var item = debts[index];
-  var clean = item.phone.replace(/\D/g, '');
-  if (clean.charAt(0) === '0') clean = '234' + clean.substring(1);
-  var notePart = item.note ? ' for ' + item.note : '';
-  var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
-  var s = String.fromCharCode(47);
-  window.location.href = 'https:' + s + s + 'wa.me' + s + clean + '?text=' + encodeURIComponent(msg);
-}
-
+    function sendReminder(index) {
       var item = debts[index];
+      var clean = item.phone.replace(/\D/g, '');
+      if (clean.charAt(0) === '0') {
+        clean = '234' + clean.substring(1);
+      }
       var notePart = item.note ? ' for ' + item.note : '';
       var msg = 'Hello ' + item.name + ', friendly reminder from ' + shopName + ' regarding your balance of ₦' + Number(item.amount).toLocaleString() + notePart + ', due on ' + item.dueDate + '. Thank you!';
-      
-      if (navigator.share) {
-        navigator.share({ text: msg });
-      } else {
-        navigator.clipboard.writeText(msg);
-        alert('Reminder copied! Paste it into WhatsApp or SMS for ' + item.name + ' (' + item.phone + ').');
-      }
+      var s = String.fromCharCode(47);
+      window.location.href = 'https:' + s + s + 'wa.me' + s + clean + '?text=' + encodeURIComponent(msg);
     }
 
     function renderDebts() {
@@ -104,8 +94,8 @@ function sendReminder(index) {
             '<div style="font-size:18px; font-weight:800; color:#047857;">₦' + Number(item.amount).toLocaleString() + '</div>' +
           '</div>' +
           '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">' +
-            '<button onclick="sendReminder(' + i + ')" style="background:#16a34a; color:#ffffff; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Send Reminder</button>' +
-            '<button onclick="markPaid(' + i + ')" style="background:#e5e7eb; color:#1f2937; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Mark as Paid</button>' +
+            '<button type="button" onclick="sendReminder(' + i + ')" style="background:#16a34a; color:#ffffff; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Remind on WhatsApp</button>' +
+            '<button type="button" onclick="markPaid(' + i + ')" style="background:#e5e7eb; color:#1f2937; border:none; padding:11px; border-radius:9px; font-size:14px; font-weight:600;">Mark as Paid</button>' +
           '</div>';
         list.appendChild(card);
       }
